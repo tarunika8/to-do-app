@@ -1,1 +1,1 @@
-this is my project for backend development
+MY PERSONAL TO DO LIST APP
