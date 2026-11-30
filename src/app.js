@@ -1,11 +1,23 @@
 
-import express from "express"; // Importing the Express module with var = express and it is telling to search for a package named "express"
+import express from "express";
+import path from "path";
+import { fileURLToPath } from "url";
 
+import taskRoutes from "./routes/task.routes.js";
 
-const app = express(); // creates an express application and assigns it to the variable app. This app variable will be used to define routes, middleware, and other configurations for the web application.
-app.use(express.json());// Postman send JSON data and our express needs to understand it. So, we need to use express.json() middleware to parse incoming JSON data in the request body. This middleware allows us to access the data sent in the request body as a JavaScript object.
-app.get("/", (req, res) => {
-    res.send("Welcome to our To-Do List Backend!");
-});
+const app = express();
+
+// Get the current directory
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Middleware
+app.use(express.json());
+
+// Serve frontend files from public folder
+app.use(express.static(path.join(__dirname, "../public")));
+
+// Task API routes
+app.use("/api/tasks", taskRoutes);
 
 export default app;
