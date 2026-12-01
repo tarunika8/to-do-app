@@ -6,74 +6,163 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>My To-Do List</title>
+    <title>My Daily Diary</title>
 
     <link rel="stylesheet" href="css/style.css">
-    
 </head>
 
 <body>
 
-    <main class="container">
+    <main class="diary">
 
-        <!-- Header -->
-        <header class="header">
+        <!-- Left Page: Calendar -->
+        <section class="calendar-page">
 
-            <div>
+            <header class="diary-header">
                 <p class="date" id="currentDate"></p>
-                <h1 id="greeting"></h1>
+                <h1>My daily diary</h1>
+                <p class="quote" id="greeting"></p>
+            </header>
+
+
+            <!-- Calendar -->
+            <div class="calendar">
+
+                <div class="calendar-heading">
+
+                    <button id="prevMonth" class="month-arrow"
+                        aria-label="Previous month">
+                        ‹
+                    </button>
+
+                    <div class="month-year">
+
+                        <select id="monthSelect"
+                            aria-label="Select month">
+                        </select>
+
+                        <select id="yearSelect"
+                            aria-label="Select year">
+                        </select>
+
+                    </div>
+
+                    <button id="nextMonth" class="month-arrow"
+                        aria-label="Next month">
+                        ›
+                    </button>
+
+                </div>
+
+
+                <div class="calendar-grid calendar-weekdays">
+                    <span>Sun</span>
+                    <span>Mon</span>
+                    <span>Tue</span>
+                    <span>Wed</span>
+                    <span>Thu</span>
+                    <span>Fri</span>
+                    <span>Sat</span>
+                </div>
+
+                <div class="calendar-grid" id="calendarDays"></div>
+
             </div>
 
-        </header>
 
+            <!-- Date Navigation -->
+            <div class="day-navigation">
 
-        <!-- Add Task Form -->
-        <form class="task-input" id="taskForm">
-
-            <input
-                type="text"
-                id="taskInput"
-                placeholder="What needs to be done?"
-                autocomplete="off"
-                required
-            >
-
-            <button type="submit" class="enter-btn">
-                Enter
-            </button>
-
-        </form>
-
-
-        <!-- Task Navigation -->
-        <section class="task-navigation">
-
-            <div class="filters">
-
-                <button class="filter-btn active" data-filter="all">
-                    All tasks
-                    <span id="totalCount">0</span>
+                <button id="prevDay" class="day-arrow"
+                    aria-label="Previous day">
+                    ←
                 </button>
 
-                <button class="filter-btn" data-filter="progress">
-                    In progress
-                </button>
+                <span id="dayNumber"></span>
 
-                <button class="filter-btn" data-filter="completed">
-                    Completed
+                <button id="nextDay" class="day-arrow"
+                    aria-label="Next day">
+                    →
                 </button>
 
             </div>
 
-            <button class="clear-btn" id="clearCompleted">
-                Clear completed
+            <button id="todayButton" class="today-button">
+                Go to today
             </button>
 
         </section>
 
 
-        <!-- Tasks -->
-        <section class="task-list" id="taskList">
+        <!-- Right Page: Tasks -->
+        <section class="task-page" id="taskPage">
+
+            <div class="task-content">
+
+                <header class="task-header">
+                    <p class="selected-date" id="selectedDate"></p>
+                    <h2 id="taskHeading">Today's tasks</h2>
+                </header>
+
+
+                <!-- Add Task -->
+                <form class="task-input" id="taskForm">
+
+                    <input
+                        type="text"
+                        id="taskInput"
+                        placeholder="What needs to be done?"
+                        autocomplete="off"
+                        required
+                    >
+
+                    <button type="submit" class="enter-btn">
+                        Enter
+                    </button>
+
+                </form>
+
+
+                <!-- Filters -->
+                <section class="task-navigation">
+
+                    <div class="filters">
+
+                        <button class="filter-btn active"
+                            data-filter="all">
+
+                            All
+                            <span id="totalCount">0</span>
+
+                        </button>
+
+                        <button class="filter-btn"
+                            data-filter="progress">
+
+                            In progress
+
+                        </button>
+
+                        <button class="filter-btn"
+                            data-filter="completed">
+
+                            Completed
+
+                        </button>
+
+                    </div>
+
+                    <button class="clear-btn" id="clearCompleted">
+                        Clear completed
+                    </button>
+
+                </section>
+
+
+                <!-- Task List -->
+                <section class="task-list" id="taskList"></section>
+
+            </div>
 
         </section>
 
@@ -82,5 +171,4 @@
     <script src="js/script.js"></script>
 
 </body>
-
 </html>

@@ -1,27 +1,77 @@
 
 const API_URL = "/api/tasks";
 
-// Get HTML elements
+// HTML elements
 const taskForm = document.getElementById("taskForm");
 const taskInput = document.getElementById("taskInput");
 const taskList = document.getElementById("taskList");
 const totalCount = document.getElementById("totalCount");
 const clearCompleted = document.getElementById("clearCompleted");
+
 const filterButtons = document.querySelectorAll(".filter-btn");
 
+const calendarDays = document.getElementById("calendarDays");
+const monthSelect = document.getElementById("monthSelect");
+const yearSelect = document.getElementById("yearSelect");
 
-// Display current date
-const today = new Date();
+const taskPage = document.getElementById("taskPage");
 
-document.getElementById("currentDate").textContent =
-    today.toLocaleDateString("en-US", {
+const todayButton = document.getElementById("todayButton");
+const prevMonth = document.getElementById("prevMonth");
+const nextMonth = document.getElementById("nextMonth");
+const prevDay = document.getElementById("prevDay");
+const nextDay = document.getElementById("nextDay");
+
+
+// Date helpers
+function formatDateKey(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+function parseDateKey(dateKey) {
+    const [year, month, day] = dateKey.split("-").map(Number);
+
+    return new Date(year, month - 1, day);
+}
+
+function formatDisplayDate(date) {
+    return date.toLocaleDateString("en-US", {
         weekday: "long",
         month: "long",
-        day: "numeric"
+        day: "numeric",
+        year: "numeric"
     });
+}
 
 
-// Display random motivational quote
+// Current date
+const today = new Date();
+today.setHours(0, 0, 0, 0);
+
+const todayKey = formatDateKey(today);
+
+// Selected date
+let selectedDate = new Date(today);
+
+// Calendar month being displayed
+let calendarMonth = new Date(
+    selectedDate.getFullYear(),
+    selectedDate.getMonth(),
+    1
+);
+
+
+// Tasks
+let tasks = [];
+
+let currentFilter = "all";
+
+
+// Motivational quotes
 const quotes = [
     "Small steps every day lead to big results.",
     "Make today count.",
@@ -34,51 +84,220 @@ const quotes = [
     "Believe in yourself and keep going.",
     "Great things take time. Keep going.",
     "Focus on the progress, not the pace.",
-    "Dream big. Start small. Act now.",
+    "Dream big. Start small. Act now."
 ];
 
-const randomQuote = Math.floor(Math.random() * quotes.length);
-
 document.getElementById("greeting").textContent =
-    quotes[randomQuote];
+    quotes[Math.floor(Math.random() * quotes.length)];
 
 
-// Tasks will come from MongoDB
-let tasks = [];
+// Populate month selector
+const months = [
+    "January", "February", "March", "April",
+    "May", "June", "July", "August",
+    "September", "October", "November", "December"
+];
+
+months.forEach((month, index) => {
+    const option = document.createElement("option");
+
+    option.value = index;
+    option.textContent = month;
+
+    monthSelect.appendChild(option);
+});
 
 
-// Current filter
-let currentFilter = "all";
+// Populate year selector
+const currentYear = today.getFullYear();
+
+for (let year = currentYear - 10; year <= currentYear + 10; year++) {
+    const option = document.createElement("option");
+
+    option.value = year;
+    option.textContent = year;
+
+    yearSelect.appendChild(option);
+}
 
 
-// Fetch tasks from backend
-async function loadTasks() {
-    try {
-        const response = await fetch(API_URL);
+// Get tasks belonging to selected date
+function getSelectedDateTasks() {
+    const selectedKey = formatDateKey(selectedDate);
 
-        if (!response.ok) {
-            throw new Error("Failed to fetch tasks");
+    return tasks.filter(task => {
+        // Older tasks without a date are kept on today's page
+        const taskDate = task.date || todayKey;
+
+        return taskDate === selectedKey;
+    });
+}
+
+
+// Calendar rendering
+function renderCalendar() {
+
+    calendarDays.innerHTML = "";
+
+    const year = calendarMonth.getFullYear();
+    const month = calendarMonth.getMonth();
+
+    monthSelect.value = month;
+    yearSelect.value = year;
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    // Empty spaces before the first day
+    for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement("span");
+
+        empty.className = "calendar-empty";
+
+        calendarDays.appendChild(empty);
+    }
+
+    // Calendar dates
+    for (let day = 1; day <= daysInMonth; day++) {
+
+        const date = new Date(year, month, day);
+        const dateKey = formatDateKey(date);
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "calendar-day";
+        button.textContent = day;
+
+        // Selected date
+        if (dateKey === formatDateKey(selectedDate)) {
+            button.classList.add("selected");
         }
 
-        tasks = await response.json();
+        // Today's date
+        if (dateKey === todayKey) {
+            button.classList.add("today");
+        }
 
-        renderTasks();
+        // Dates that have tasks
+        const hasTasks = tasks.some(task => {
+            return (task.date || todayKey) === dateKey;
+        });
 
-    } catch (error) {
-        console.error("Error loading tasks:", error);
-        taskList.textContent = "Unable to load tasks. Please try again.";
+        if (hasTasks) {
+            button.classList.add("has-tasks");
+        }
+
+        // Select a date
+        button.addEventListener("click", () => {
+            selectDate(date);
+        });
+
+        calendarDays.appendChild(button);
     }
 }
 
 
-// Display tasks
+// Update date selection
+function selectDate(date, animate = true) {
+
+    const newDate = new Date(date);
+    newDate.setHours(0, 0, 0, 0);
+
+    if (
+        formatDateKey(newDate) === formatDateKey(selectedDate)
+    ) {
+        return;
+    }
+
+    selectedDate = newDate;
+
+    calendarMonth = new Date(
+        selectedDate.getFullYear(),
+        selectedDate.getMonth(),
+        1
+    );
+
+    renderCalendar();
+    renderTasks();
+
+    if (animate) {
+        playPageTurn();
+    }
+}
+
+
+// Page-turn animation
+function playPageTurn() {
+
+    taskPage.classList.remove("turning");
+
+    // Restart animation
+    void taskPage.offsetWidth;
+
+    taskPage.classList.add("turning");
+
+    setTimeout(() => {
+        taskPage.classList.remove("turning");
+    }, 700);
+}
+
+
+// Update date information
+function updateDateInformation() {
+
+    const selectedKey = formatDateKey(selectedDate);
+
+    document.getElementById("currentDate").textContent =
+        formatDisplayDate(selectedDate);
+
+    document.getElementById("selectedDate").textContent =
+        formatDisplayDate(selectedDate);
+
+    document.getElementById("taskHeading").textContent =
+        selectedKey === todayKey
+            ? "Today's tasks"
+            : "Daily tasks";
+
+    // Calculate day number in the year
+    const startOfYear = new Date(
+        selectedDate.getFullYear(), 0, 1
+    );
+
+    const dayNumber = Math.floor(
+        (Date.UTC(
+            selectedDate.getFullYear(),
+            selectedDate.getMonth(),
+            selectedDate.getDate()
+        ) - Date.UTC(
+            startOfYear.getFullYear(),
+            0,
+            1
+        )) / 86400000
+    ) + 1;
+
+    const daysInYear =
+        new Date(selectedDate.getFullYear(), 1, 29).getDate() === 29
+            ? 366
+            : 365;
+
+    document.getElementById("dayNumber").textContent =
+        `Day ${dayNumber} / ${daysInYear}`;
+}
+
+
+// Render tasks
 function renderTasks() {
 
     taskList.innerHTML = "";
 
-    totalCount.textContent = tasks.length;
+    updateDateInformation();
 
-    const filteredTasks = tasks.filter(task => {
+    const dateTasks = getSelectedDateTasks();
+
+    totalCount.textContent = dateTasks.length;
+
+    const filteredTasks = dateTasks.filter(task => {
 
         if (currentFilter === "completed") {
             return task.completed;
@@ -97,7 +316,8 @@ function renderTasks() {
         const message = document.createElement("p");
 
         message.className = "empty-message";
-        message.textContent = "Nothing here yet. Enjoy the moment.";
+        message.textContent =
+            "Nothing here yet. Enjoy the moment.";
 
         taskList.appendChild(message);
 
@@ -168,7 +388,7 @@ function renderTasks() {
         const deleteButton = document.createElement("button");
 
         deleteButton.className = "delete-btn";
-        deleteButton.textContent = "🗑";
+        deleteButton.textContent = "×";
         deleteButton.setAttribute("aria-label", "Delete task");
 
         deleteButton.addEventListener("click", async () => {
@@ -197,25 +417,49 @@ function renderTasks() {
         });
 
 
-        // Add elements to task row
         taskItem.appendChild(checkbox);
         taskItem.appendChild(title);
         taskItem.appendChild(deleteButton);
 
         taskList.appendChild(taskItem);
-
     });
 }
 
 
-// Add a new task
+// Load tasks from MongoDB
+async function loadTasks() {
+
+    try {
+
+        const response = await fetch(API_URL);
+
+        if (!response.ok) {
+            throw new Error("Failed to fetch tasks");
+        }
+
+        tasks = await response.json();
+
+        renderCalendar();
+        renderTasks();
+
+    } catch (error) {
+
+        console.error("Error loading tasks:", error);
+
+        taskList.textContent =
+            "Unable to load tasks. Please try again.";
+    }
+}
+
+
+// Add a task to the selected date
 taskForm.addEventListener("submit", async (event) => {
 
     event.preventDefault();
 
     const title = taskInput.value.trim();
 
-    if (title === "") {
+    if (!title) {
         return;
     }
 
@@ -223,12 +467,15 @@ taskForm.addEventListener("submit", async (event) => {
 
         const response = await fetch(API_URL, {
             method: "POST",
+
             headers: {
                 "Content-Type": "application/json"
             },
+
             body: JSON.stringify({
                 title: title,
-                description: ""
+                description: "",
+                date: formatDateKey(selectedDate)
             })
         });
 
@@ -237,7 +484,6 @@ taskForm.addEventListener("submit", async (event) => {
         }
 
         taskInput.value = "";
-
         taskInput.focus();
 
         await loadTasks();
@@ -269,10 +515,12 @@ filterButtons.forEach(button => {
 });
 
 
-// Clear completed tasks
+// Clear completed tasks for selected date only
 clearCompleted.addEventListener("click", async () => {
 
-    const completedTasks = tasks.filter(task => task.completed);
+    const completedTasks = getSelectedDateTasks().filter(
+        task => task.completed
+    );
 
     try {
 
@@ -303,5 +551,65 @@ clearCompleted.addEventListener("click", async () => {
 });
 
 
+// Previous and next month
+prevMonth.addEventListener("click", () => {
+
+    calendarMonth.setMonth(calendarMonth.getMonth() - 1);
+
+    renderCalendar();
+});
+
+nextMonth.addEventListener("click", () => {
+
+    calendarMonth.setMonth(calendarMonth.getMonth() + 1);
+
+    renderCalendar();
+});
+
+
+// Month and year selectors
+monthSelect.addEventListener("change", () => {
+
+    calendarMonth.setMonth(Number(monthSelect.value));
+
+    renderCalendar();
+});
+
+yearSelect.addEventListener("change", () => {
+
+    calendarMonth.setFullYear(Number(yearSelect.value));
+
+    renderCalendar();
+});
+
+
+// Previous and next day
+prevDay.addEventListener("click", () => {
+
+    const date = new Date(selectedDate);
+
+    date.setDate(date.getDate() - 1);
+
+    selectDate(date);
+});
+
+nextDay.addEventListener("click", () => {
+
+    const date = new Date(selectedDate);
+
+    date.setDate(date.getDate() + 1);
+
+    selectDate(date);
+});
+
+
+// Go to today
+todayButton.addEventListener("click", () => {
+
+    selectDate(today);
+});
+
+
 // Initial load
+renderCalendar();
 loadTasks();

@@ -16,6 +16,11 @@ const taskSchema = new mongoose.Schema(
         completed: {
             type: Boolean,
             default: false
+        },
+
+        date: {
+            type: String,
+            required: true
         }
     },
     {
