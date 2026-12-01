@@ -49,20 +49,6 @@ body {
     color: #282722;
 }
 
-.profile {
-    width: 43px;
-    height: 43px;
-    border-radius: 50%;
-    background-color: #c97963;
-    color: white;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 13px;
-    font-weight: 600;
-    border: 4px solid #f2e9df;
-}
-
 
 /* Add Task Input */
 .task-input {
@@ -71,28 +57,18 @@ body {
     background-color: #f5f2e9;
     border: 1px solid #eee9de;
     border-radius: 15px;
-    padding: 10px 13px;
+    padding: 10px 13px 10px 18px;
     height: 58px;
     margin-bottom: 28px;
 }
 
-.add-btn {
-    width: 35px;
-    height: 35px;
-    border: none;
-    border-radius: 11px;
-    background-color: #c97963;
-    color: white;
-    font-size: 25px;
-    cursor: pointer;
-}
-
 .task-input input {
     flex: 1;
+    width: 0;
     border: none;
     outline: none;
     background: transparent;
-    padding: 0 15px;
+    padding: 0 12px 0 0;
     font-family: inherit;
     font-size: 14px;
     color: #34332f;
@@ -111,6 +87,11 @@ body {
     font-family: inherit;
     font-size: 11px;
     cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.enter-btn:hover {
+    background-color: #f1eee5;
 }
 
 
@@ -216,34 +197,6 @@ body {
     text-decoration: line-through;
 }
 
-.category {
-    padding: 6px 12px;
-    border-radius: 20px;
-    font-size: 10px;
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-.category.work {
-    background-color: #f6e6dc;
-    color: #a66d59;
-}
-
-.category.personal {
-    background-color: #e5edf0;
-    color: #708a96;
-}
-
-.category.errands {
-    background-color: #f5efcf;
-    color: #9c873d;
-}
-
-.category.wellness {
-    background-color: #e4eee6;
-    color: #6d8d77;
-}
-
 
 /* Delete Button */
 .delete-btn {
@@ -308,11 +261,6 @@ body {
 
     .task-title {
         font-size: 13px;
-    }
-
-    .category {
-        padding: 5px 8px;
-        font-size: 9px;
     }
 
     .delete-btn {

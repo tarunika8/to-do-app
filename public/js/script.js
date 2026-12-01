@@ -9,6 +9,7 @@ const totalCount = document.getElementById("totalCount");
 const clearCompleted = document.getElementById("clearCompleted");
 const filterButtons = document.querySelectorAll(".filter-btn");
 
+
 // Display current date
 const today = new Date();
 
@@ -19,24 +20,36 @@ document.getElementById("currentDate").textContent =
         day: "numeric"
     });
 
-// Display greeting
-const hour = today.getHours();
 
-let greeting = "Good morning.";
+// Display random motivational quote
+const quotes = [
+    "Small steps every day lead to big results.",
+    "Make today count.",
+    "Progress, not perfection.",
+    "A little progress is still progress.",
+    "Stay focused. Keep moving forward.",
+    "Start where you are. Do what you can.",
+    "Consistency is the key to success.",
+    "One task at a time. One step closer.",
+    "Believe in yourself and keep going.",
+    "Great things take time. Keep going.",
+    "Focus on the progress, not the pace.",
+    "Dream big. Start small. Act now.",
+];
 
-if (hour >= 12 && hour < 17) {
-    greeting = "Good afternoon.";
-} else if (hour >= 17) {
-    greeting = "Good evening.";
-}
+const randomQuote = Math.floor(Math.random() * quotes.length);
 
-document.getElementById("greeting").textContent = greeting;
+document.getElementById("greeting").textContent =
+    quotes[randomQuote];
 
-// Tasks will now come from MongoDB
+
+// Tasks will come from MongoDB
 let tasks = [];
+
 
 // Current filter
 let currentFilter = "all";
+
 
 // Fetch tasks from backend
 async function loadTasks() {
@@ -48,6 +61,7 @@ async function loadTasks() {
         }
 
         tasks = await response.json();
+
         renderTasks();
 
     } catch (error) {
@@ -55,6 +69,7 @@ async function loadTasks() {
         taskList.textContent = "Unable to load tasks. Please try again.";
     }
 }
+
 
 // Display tasks
 function renderTasks() {
@@ -76,25 +91,34 @@ function renderTasks() {
         return true;
     });
 
+
     if (filteredTasks.length === 0) {
+
         const message = document.createElement("p");
+
         message.className = "empty-message";
         message.textContent = "Nothing here yet. Enjoy the moment.";
+
         taskList.appendChild(message);
+
         return;
     }
+
 
     filteredTasks.forEach(task => {
 
         const taskItem = document.createElement("div");
+
         taskItem.className = "task-item";
 
         if (task.completed) {
             taskItem.classList.add("completed");
         }
 
+
         // Checkbox
         const checkbox = document.createElement("input");
+
         checkbox.type = "checkbox";
         checkbox.className = "task-checkbox";
         checkbox.checked = task.completed;
@@ -102,6 +126,7 @@ function renderTasks() {
         checkbox.addEventListener("change", async () => {
 
             try {
+
                 const response = await fetch(
                     `${API_URL}/${task._id}`,
                     {
@@ -122,25 +147,26 @@ function renderTasks() {
                 await loadTasks();
 
             } catch (error) {
+
                 console.error("Error updating task:", error);
+
                 checkbox.checked = task.completed;
+
                 alert("Unable to update task.");
             }
         });
 
+
         // Task title
         const title = document.createElement("span");
+
         title.className = "task-title";
         title.textContent = task.title;
 
-        // Category
-        const categoryName = "Personal";
-        const category = document.createElement("span");
-        category.className = "category " + categoryName.toLowerCase();
-        category.textContent = categoryName;
 
         // Delete button
         const deleteButton = document.createElement("button");
+
         deleteButton.className = "delete-btn";
         deleteButton.textContent = "🗑";
         deleteButton.setAttribute("aria-label", "Delete task");
@@ -148,6 +174,7 @@ function renderTasks() {
         deleteButton.addEventListener("click", async () => {
 
             try {
+
                 const response = await fetch(
                     `${API_URL}/${task._id}`,
                     {
@@ -162,19 +189,24 @@ function renderTasks() {
                 await loadTasks();
 
             } catch (error) {
+
                 console.error("Error deleting task:", error);
+
                 alert("Unable to delete task.");
             }
         });
 
+
+        // Add elements to task row
         taskItem.appendChild(checkbox);
         taskItem.appendChild(title);
-        taskItem.appendChild(category);
         taskItem.appendChild(deleteButton);
 
         taskList.appendChild(taskItem);
+
     });
 }
+
 
 // Add a new task
 taskForm.addEventListener("submit", async (event) => {
@@ -188,6 +220,7 @@ taskForm.addEventListener("submit", async (event) => {
     }
 
     try {
+
         const response = await fetch(API_URL, {
             method: "POST",
             headers: {
@@ -204,15 +237,19 @@ taskForm.addEventListener("submit", async (event) => {
         }
 
         taskInput.value = "";
+
         taskInput.focus();
 
         await loadTasks();
 
     } catch (error) {
+
         console.error("Error creating task:", error);
+
         alert("Unable to save task. Please try again.");
     }
 });
+
 
 // Filter buttons
 filterButtons.forEach(button => {
@@ -231,12 +268,14 @@ filterButtons.forEach(button => {
     });
 });
 
+
 // Clear completed tasks
 clearCompleted.addEventListener("click", async () => {
 
     const completedTasks = tasks.filter(task => task.completed);
 
     try {
+
         for (const task of completedTasks) {
 
             const response = await fetch(
@@ -254,11 +293,15 @@ clearCompleted.addEventListener("click", async () => {
         await loadTasks();
 
     } catch (error) {
+
         console.error("Error clearing completed tasks:", error);
+
         alert("Unable to clear completed tasks.");
+
         await loadTasks();
     }
 });
+
 
 // Initial load
 loadTasks();
