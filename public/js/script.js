@@ -228,19 +228,6 @@ function selectDate(date, animate = true) {
 
 
 // Page-turn animation
-function playPageTurn() {
-
-    taskPage.classList.remove("turning");
-
-    // Restart animation
-    void taskPage.offsetWidth;
-
-    taskPage.classList.add("turning");
-
-    setTimeout(() => {
-        taskPage.classList.remove("turning");
-    }, 700);
-}
 
 
 // Update date information
