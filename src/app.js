@@ -6,7 +6,9 @@ import { fileURLToPath } from "url";
 import taskRoutes from "./routes/task.routes.js";
 
 const app = express();
-
+app.get("/health", (req, res) => {
+    res.status(200).json({ status: "OK" });
+});
 // Get the current directory
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
